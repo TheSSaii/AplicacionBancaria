@@ -1,6 +1,5 @@
 package com.sistemabancario02.banco02.entity;
 
-
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Builder;

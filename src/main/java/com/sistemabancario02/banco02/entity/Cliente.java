@@ -2,7 +2,6 @@ package com.sistemabancario02.banco02.entity;
 
 import jakarta.persistence.*;
 import lombok.*;
-
 import java.util.List;
 
 //ANOTACIONES PARA GETTERS SETTER AUTOMATICOS PARA UN CODIGO MAS LIMPIO
