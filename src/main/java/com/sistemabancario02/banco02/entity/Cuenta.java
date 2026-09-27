@@ -19,11 +19,11 @@ public class Cuenta {
     @Column(unique = true)
     private String numeroCuenta;
     private double saldo;
-    @Column(unique = true)
-    private String identificacionCliente;
+    //Indica si la cuenta está bloqueada o no
+    @Builder.Default
+    private boolean bloqueada = false;
     //Enum de tipo de cuenta
     @Enumerated(EnumType.STRING)
-
     private TipoCuenta tipoCuenta;
     //Relación uno-a-muchos con Movimiento
     @OneToMany(mappedBy = "cuenta", cascade = CascadeType.ALL, orphanRemoval = true)
@@ -32,9 +32,5 @@ public class Cuenta {
     @ManyToOne
     @JoinColumn(name = "cliente_id", nullable = false)
     private Cliente cliente;
-
-
-
-
 }
 

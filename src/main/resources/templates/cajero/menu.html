@@ -12,8 +12,11 @@
     <div th:if="${error}" class="mensaje-error" th:text="${error}"></div>
 
     <div class="menu-grid">
+        <a th:href="@{/cajero/solicitar-cuenta}" class="menu-item" style="border-color: #28A745;">
+            <i class="fas fa-plus-circle" style="color: #28A745;"></i> SOLICITAR CUENTA
+        </a>
         <a th:href="@{/cajero/consultas}" class="menu-item">
-            <i class="fas fa-search-dollar"></i> CONSULTAS
+            <i class="fas fa-wallet"></i> MIS CUENTAS
         </a>
         <a th:href="@{/cajero/retiro}" class="menu-item">
             <i class="fas fa-money-bill-wave"></i> RETIROS
@@ -27,6 +30,31 @@
         <a th:href="@{/cajero/cambiar-clave}" class="menu-item">
             <i class="fas fa-key"></i> CAMBIO DE CLAVE
         </a>
+    </div>
+
+    <!-- Sección de solicitudes del cliente -->
+    <div th:if="${solicitudes != null and !#lists.isEmpty(solicitudes)}" style="background: white; padding: 20px; border-radius: 8px; margin-top: 25px;">
+        <h4 style="margin-top: 0;"><i class="fas fa-clock"></i> Mis Solicitudes de Cuenta Recientes</h4>
+        <table style="width: 100%; border-collapse: collapse; font-size: 0.9rem;">
+            <thead>
+                <tr style="text-align: left; border-bottom: 2px solid #eee;">
+                    <th style="padding: 8px;">Tipo Solicitado</th>
+                    <th style="padding: 8px;">Fecha</th>
+                    <th style="padding: 8px;">Estado</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="sol : ${solicitudes}" style="border-bottom: 1px solid #eee;">
+                    <td style="padding: 8px;" th:text="${sol.tipoCuenta}"></td>
+                    <td style="padding: 8px;" th:text="${#temporals.format(sol.fechaSolicitud, 'yyyy-MM-dd HH:mm')}"></td>
+                    <td style="padding: 8px;">
+                        <span th:if="${sol.estado.name() == 'PENDIENTE'}" style="background: #fff3cd; color: #856404; padding: 3px 8px; border-radius: 4px; font-weight: bold;">PENDIENTE</span>
+                        <span th:if="${sol.estado.name() == 'APROBADA'}" style="background: #d4edda; color: #155724; padding: 3px 8px; border-radius: 4px; font-weight: bold;">APROBADA</span>
+                        <span th:if="${sol.estado.name() == 'RECHAZADA'}" style="background: #f8d7da; color: #721c24; padding: 3px 8px; border-radius: 4px; font-weight: bold;">RECHAZADA</span>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
     </div>
 
     <a th:href="@{/cajero/logout}" class="logout-btn">

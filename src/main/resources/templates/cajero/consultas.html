@@ -1,32 +1,157 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
 <head>
-    <title>Tus Cuentas</title>
+    <meta charset="UTF-8">
+    <title>Mis Cuentas Bancarias</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
     <link rel="stylesheet" th:href="@{/styles/cajero.css}">
+    <style>
+        .cuentas-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin: 25px 0;
+        }
+        .cuenta-card {
+            background: white;
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            border-top: 5px solid #FDB813;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .cuenta-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.12);
+        }
+        .cuenta-tipo {
+            font-size: 0.85rem;
+            font-weight: bold;
+            text-transform: uppercase;
+            color: #666;
+            margin-bottom: 8px;
+        }
+        .cuenta-numero {
+            font-size: 1.25rem;
+            font-weight: bold;
+            color: #1C1C1C;
+            letter-spacing: 1px;
+            margin-bottom: 15px;
+        }
+        .cuenta-saldo-label {
+            font-size: 0.85rem;
+            color: #777;
+        }
+        .cuenta-saldo {
+            font-size: 1.7rem;
+            font-weight: bold;
+            color: #28A745;
+            margin: 5px 0 15px;
+        }
+        .cuenta-estado {
+            margin-bottom: 15px;
+        }
+        .badge-estado {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+        .badge-activa {
+            background: #d4edda;
+            color: #155724;
+        }
+        .badge-bloqueada {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        .cuenta-actions {
+            border-top: 1px solid #eee;
+            padding-top: 15px;
+            display: flex;
+            gap: 10px;
+        }
+        .btn-movimientos {
+            flex: 1;
+            padding: 10px;
+            background: #1C1C1C;
+            color: white;
+            border-radius: 6px;
+            text-decoration: none;
+            text-align: center;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+        .btn-movimientos:hover {
+            background: #333;
+        }
+        .empty-state {
+            background: white;
+            padding: 40px;
+            border-radius: 12px;
+            text-align: center;
+            margin: 25px 0;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+        }
+    </style>
 </head>
 <body>
 <div class="container">
-    <h2><i class="fas fa-wallet"></i> Tus cuentas</h2>
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+        <h2><i class="fas fa-wallet"></i> Mis Productos y Cuentas</h2>
+        <a th:href="@{/cajero/menu}" class="btn-secondary">
+            <i class="fas fa-arrow-left"></i> Volver al Menú
+        </a>
+    </div>
+
     <div th:if="${mensaje}" class="mensaje-exito" th:text="${mensaje}"></div>
     <div th:if="${error}" class="mensaje-error" th:text="${error}"></div>
 
-    <ul class="cuenta-list">
-        <li th:each="cuenta : ${cuentas}">
-            <span>
-                <i class="fas fa-credit-card"></i>
-                <span th:text="${cuenta.numeroCuenta}"></span> -
-                $<span th:text="${#numbers.formatDecimal(cuenta.saldo, 1, 2)}"></span>
-            </span>
-            <a th:href="@{'/cajero/movimientos/' + ${cuenta.numeroCuenta}}" class="btn-secondary">
-                <i class="fas fa-list"></i> Movimientos
-            </a>
-        </li>
-    </ul>
+    <!-- Si el cliente no tiene cuentas -->
+    <div th:if="${cuentas == null or #lists.isEmpty(cuentas)}" class="empty-state">
+        <i class="fas fa-credit-card" style="font-size: 3rem; color: #ccc;"></i>
+        <h3 style="margin: 15px 0 10px;">Aún no tienes cuentas activas</h3>
+        <p style="color: #666; margin-bottom: 20px;">Puedes solicitar tu primera cuenta bancaria de inmediato.</p>
+        <a th:href="@{/cajero/solicitar-cuenta}" class="btn-primary" style="padding: 10px 20px; text-decoration: none;">
+            <i class="fas fa-plus-circle"></i> Solicitar Cuenta Ahora
+        </a>
+    </div>
 
-    <a th:href="@{/cajero/menu}" class="btn-secondary">
-        <i class="fas fa-arrow-left"></i> Volver al menú
-    </a>
+    <!-- Grid de tarjetas de cuentas -->
+    <div class="cuentas-grid" th:if="${cuentas != null and !#lists.isEmpty(cuentas)}">
+        <div class="cuenta-card" th:each="cuenta : ${cuentas}">
+            <div>
+                <div class="cuenta-tipo">
+                    <i class="fas fa-piggy-bank"></i>
+                    <span th:text="${cuenta.tipoCuenta}">CUENTA DE AHORROS</span>
+                </div>
+                <div class="cuenta-numero">
+                    <span th:text="${cuenta.numeroCuenta}">1000000000</span>
+                </div>
+                <div class="cuenta-saldo-label">Saldo Disponible:</div>
+                <div class="cuenta-saldo">
+                    $<span th:text="${#numbers.formatDecimal(cuenta.saldo, 1, 2)}">0.00</span>
+                </div>
+                <div class="cuenta-estado">
+                    <span th:if="${cuenta.bloqueada}" class="badge-estado badge-bloqueada">
+                        <i class="fas fa-lock"></i> BLOQUEADA
+                    </span>
+                    <span th:unless="${cuenta.bloqueada}" class="badge-estado badge-activa">
+                        <i class="fas fa-check-circle"></i> ACTIVA
+                    </span>
+                </div>
+            </div>
+            <div class="cuenta-actions">
+                <a th:href="@{'/cajero/movimientos/' + ${cuenta.numeroCuenta}}" class="btn-movimientos">
+                    <i class="fas fa-receipt"></i> Ver Movimientos
+                </a>
+            </div>
+        </div>
+    </div>
 </div>
 </body>
 </html>

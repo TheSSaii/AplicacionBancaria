@@ -45,6 +45,13 @@ public class MovimientoService {
     //Se declara el metodo que realiza las transferencias con los datos requeridos y la almacena en DB
     @Transactional
     public boolean realizarTransferencia(Cuenta origen, double monto , Cuenta destino){
+        if (origen.isBloqueada() || (origen.getCliente() != null && origen.getCliente().isBloqueado())) {
+            throw new RuntimeException("La cuenta origen o su titular se encuentran bloqueados.");
+        }
+        if (destino.isBloqueada() || (destino.getCliente() != null && destino.getCliente().isBloqueado())) {
+            throw new RuntimeException("La cuenta destino o su titular se encuentran bloqueados.");
+        }
+
         //Se valida que el saldo sea mayor que el monto a transferir y que sea mayor que cero y que el destino sea diferente al origen
         if (origen.getSaldo() >= monto && monto > 0 && !origen.equals(destino)){
             origen.setSaldo(origen.getSaldo() - monto);
@@ -74,6 +81,9 @@ public class MovimientoService {
     * Metodo para realizar una consignacion en una cuenta*/
     @Transactional
     public boolean realizarConsignacion(Cuenta cuenta, double monto){
+        if (cuenta.isBloqueada() || (cuenta.getCliente() != null && cuenta.getCliente().isBloqueado())) {
+            throw new RuntimeException("La cuenta o su titular se encuentran bloqueados para consignaciones.");
+        }
         if (monto <= 0){
             throw new IllegalArgumentException("El monto debe ser mayor a cero");
         }

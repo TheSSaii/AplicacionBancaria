@@ -51,7 +51,6 @@ class CajeroControllerFunctionalTest {
 
         cuentaTest = Cuenta.builder()
                 .numeroCuenta("CUENTA-100")
-                .identificacionCliente("11223344")
                 .saldo(500000.0)
                 .tipoCuenta(TipoCuenta.AHORROS)
                 .cliente(clienteTest)

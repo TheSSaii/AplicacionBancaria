@@ -27,12 +27,14 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 @Controller
 @RequiredArgsConstructor
 @RequestMapping("/cajero")
+
 public class CajeroController {
 
     private final ClienteService clienteService;
     private final CuentaService cuentaService;
     private final MovimientoService movimientoService;
     private final RetiroService retiroService;
+    private final com.sistemabancario02.banco02.service.SolicitudCuentaService solicitudCuentaService;
 
     private Cliente obtenerClienteAutenticado(HttpSession session) {
         return (Cliente) session.getAttribute("cliente");
@@ -46,8 +48,11 @@ public class CajeroController {
     }
 
     @GetMapping("/login")
-    public String mostrarLogin(Model model) {
-        return "cajero/login";
+    public String mostrarLogin(HttpSession session) {
+        if (session.getAttribute("cliente") != null) {
+            return "redirect:/cajero/menu";
+        }
+        return "redirect:/";
     }
 
     @PostMapping("/login")
@@ -56,19 +61,30 @@ public class CajeroController {
                         HttpSession session,
                         RedirectAttributes redirectAttributes) {
 
+        Cliente cliente = null;
         Optional<Cuenta> cuentaOptional = cuentaService.buscarPorNumero(numeroCuenta);
 
-        if (cuentaOptional.isEmpty()) {
-            redirectAttributes.addFlashAttribute("error", "Cuenta no encontrada.");
-            return "redirect:/cajero/login";
+        if (cuentaOptional.isPresent()) {
+            Cuenta cuenta = cuentaOptional.get();
+            if (cuenta.isBloqueada()) {
+                redirectAttributes.addFlashAttribute("error", "La cuenta bancaria ingresada se encuentra bloqueada.");
+                return "redirect:/";
+            }
+            cliente = cuenta.getCliente();
+        } else {
+            // Intentar buscar por Identificación / Cédula del Cliente
+            Optional<Cliente> clienteOpt = clienteService.buscarPorIdentificacionCliente(numeroCuenta);
+            if (clienteOpt.isPresent()) {
+                cliente = clienteOpt.get();
+            } else {
+                redirectAttributes.addFlashAttribute("error", "Número de cuenta o identificación no encontrada.");
+                return "redirect:/";
+            }
         }
 
-        Cuenta cuenta = cuentaOptional.get();
-        Cliente cliente = cuenta.getCliente();
-
         if (cliente.isBloqueado()) {
-            redirectAttributes.addFlashAttribute("error", "Cuenta bloqueada. Contacte a su banco.");
-            return "redirect:/cajero/login";
+            redirectAttributes.addFlashAttribute("error", "Usuario bloqueado. Contacte a su banco.");
+            return "redirect:/";
         }
 
         if (!cliente.getPin().equals(pin)) {
@@ -76,11 +92,11 @@ public class CajeroController {
 
             if (cliente.getIntentosFallidos() >= 3) {
                 clienteService.bloquearCliente(cliente);
-                redirectAttributes.addFlashAttribute("error", "Cuenta bloqueada por multiples intentos fallidos.");
+                redirectAttributes.addFlashAttribute("error", "Usuario bloqueado por múltiples intentos fallidos.");
             } else {
                 redirectAttributes.addFlashAttribute("error", "PIN incorrecto. Intentos restantes: " + (3 - cliente.getIntentosFallidos()));
             }
-            return "redirect:/cajero/login";
+            return "redirect:/";
         }
 
         clienteService.reiniciarIntentos(cliente);
@@ -90,28 +106,58 @@ public class CajeroController {
     }
 
     @GetMapping("/logout")
-    public String logout(HttpSession session) {
+    public String logout(HttpSession session, RedirectAttributes redirectAttributes) {
         session.invalidate();
-        return "redirect:/cajero/login";
+        redirectAttributes.addFlashAttribute("mensaje", "Sesión de cliente cerrada correctamente.");
+        return "redirect:/";
     }
 
     @GetMapping("/menu")
     public String menu(HttpSession session, Model model) {
         Cliente cliente = obtenerClienteAutenticado(session);
         if (cliente == null) {
-            return "redirect:/cajero/login";
+            return "redirect:/";
         }
 
         model.addAttribute("cliente", cliente);
         model.addAttribute("cuentas", cuentaService.buscarPorCliente(cliente));
+        model.addAttribute("solicitudes", solicitudCuentaService.obtenerPorCliente(cliente));
         return "cajero/menu";
+    }
+
+    @GetMapping("/solicitar-cuenta")
+    public String mostrarFormularioSolicitudCuenta(HttpSession session, Model model) {
+        Cliente cliente = obtenerClienteAutenticado(session);
+        if (cliente == null) {
+            return "redirect:/";
+        }
+        model.addAttribute("tiposCuenta", com.sistemabancario02.banco02.entity.TipoCuenta.values());
+        return "cajero/solicitar-cuenta";
+    }
+
+    @PostMapping("/solicitar-cuenta")
+    public String solicitarCuenta(@RequestParam com.sistemabancario02.banco02.entity.TipoCuenta tipoCuenta,
+                                  HttpSession session,
+                                  RedirectAttributes redirectAttributes) {
+        Cliente cliente = obtenerClienteAutenticado(session);
+        if (cliente == null) {
+            return "redirect:/";
+        }
+
+        try {
+            solicitudCuentaService.crearSolicitud(cliente, tipoCuenta);
+            redirectAttributes.addFlashAttribute("mensaje", "Solicitud de apertura de cuenta enviada con éxito. El administrador la revisará a la brevedad.");
+        } catch (Exception e) {
+            redirectAttributes.addFlashAttribute("error", "Error al enviar la solicitud: " + e.getMessage());
+        }
+        return "redirect:/cajero/menu";
     }
 
     @GetMapping("/consultas")
     public String consultas(Model model, HttpSession session) {
         Cliente cliente = obtenerClienteAutenticado(session);
         if (cliente == null) {
-            return "redirect:/cajero/login";
+            return "redirect:/";
         }
         model.addAttribute("cuentas", cuentaService.buscarPorCliente(cliente));
         return "cajero/consultas";
@@ -124,7 +170,7 @@ public class CajeroController {
                               RedirectAttributes redirectAttributes) {
         Cliente clienteSesion = obtenerClienteAutenticado(session);
         if (clienteSesion == null) {
-            return "redirect:/cajero/login";
+            return "redirect:/";
         }
 
         try {
@@ -155,7 +201,7 @@ public class CajeroController {
     public String mostrarFormularioRetiro(Model model, HttpSession session) {
         Cliente cliente = obtenerClienteAutenticado(session);
         if (cliente == null) {
-            return "redirect:/cajero/login";
+            return "redirect:/";
         }
 
         model.addAttribute("cliente", cliente);
@@ -173,7 +219,7 @@ public class CajeroController {
             Cliente clienteSesion = obtenerClienteAutenticado(session);
             if (clienteSesion == null || !clienteSesion.getIdentificacionCliente().equals(identificacionCliente)) {
                 redirectAttributes.addFlashAttribute("error", "Sesion invalida o datos inconsistentes.");
-                return "redirect:/cajero/login";
+                return "redirect:/";
             }
 
             Cuenta cuenta = cuentaService.buscarPorNumero(numeroCuenta)
@@ -196,7 +242,7 @@ public class CajeroController {
     public String mostrarFormularioConsignacion(HttpSession session, Model model) {
         Cliente cliente = obtenerClienteAutenticado(session);
         if (cliente == null) {
-            return "redirect:/cajero/login";
+            return "redirect:/";
         }
         model.addAttribute("cliente", cliente);
         model.addAttribute("cuentas", cuentaService.buscarPorCliente(cliente));
@@ -210,7 +256,7 @@ public class CajeroController {
                             RedirectAttributes redirectAttributes) {
         Cliente cliente = obtenerClienteAutenticado(session);
         if (cliente == null) {
-            return "redirect:/cajero/login";
+            return "redirect:/";
         }
 
         try {
@@ -236,7 +282,7 @@ public class CajeroController {
     public String mostrarFormularioTransferencia(Model model, HttpSession session) {
         Cliente cliente = obtenerClienteAutenticado(session);
         if (cliente == null) {
-            return "redirect:/cajero/login";
+            return "redirect:/";
         }
         model.addAttribute("transferenciaForm", new TransferenciaForm());
         model.addAttribute("cuentasOrigen", cuentaService.buscarPorCliente(cliente));
@@ -251,7 +297,7 @@ public class CajeroController {
                              RedirectAttributes redirectAttributes) {
         Cliente cliente = obtenerClienteAutenticado(session);
         if (cliente == null) {
-            return "redirect:/cajero/login";
+            return "redirect:/";
         }
 
         try {
@@ -297,7 +343,7 @@ public class CajeroController {
     public String mostrarFormularioCambioClave(HttpSession session, Model model) {
         Cliente cliente = obtenerClienteAutenticado(session);
         if (cliente == null) {
-            return "redirect:/cajero/login";
+            return "redirect:/";
         }
         model.addAttribute("cliente", cliente);
         return "cajero/cambiar-clave";
@@ -311,7 +357,7 @@ public class CajeroController {
                                RedirectAttributes redirectAttributes) {
         Cliente cliente = obtenerClienteAutenticado(session);
         if (cliente == null) {
-            return "redirect:/cajero/login";
+            return "redirect:/";
         }
 
         if (!cliente.getPin().equals(claveActual)) {

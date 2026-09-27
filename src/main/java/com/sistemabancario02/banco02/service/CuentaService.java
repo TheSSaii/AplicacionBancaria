@@ -18,6 +18,7 @@ public class CuentaService {
          Cuenta cuenta = Cuenta.builder()
                  .cliente(cliente)
                  .numeroCuenta(numeroCuenta)
+                 .bloqueada(false)
                  .tipoCuenta(tipoCuenta)
                  .saldo(saldo)
                  .build();
@@ -35,11 +36,6 @@ public class CuentaService {
         return cuenta.getSaldo();
     }
 
-    //Se obtiene la lista de cuentas con el metodo getCuentas
-    public List<Cuenta> obtenerCuentasCliente(Cliente cliente){
-        return cliente.getCuentas(); 
-    }
-
     //Metodo actualizar saldo con metodo Setter para el saldo a la instancia cuenta y se guarda el cambio
     public void actualizarSaldo(Cuenta cuenta, double nuevoSaldo) {
         cuenta.setSaldo(nuevoSaldo);
@@ -51,9 +47,24 @@ public class CuentaService {
         return cuentaRepository.findByCliente(cliente);
     }
 
-    //Metodo en progreso
-    public Cuenta obtenerCuentaPorClienteActual(String username){
-        throw new UnsupportedOperationException("Not implemented yet.");
+    // Metodo para bloquear una cuenta bancaria
+    public void bloquearCuenta(String numeroCuenta) {
+        Cuenta cuenta = buscarPorNumero(numeroCuenta)
+                .orElseThrow(() -> new RuntimeException("Cuenta no encontrada con número: " + numeroCuenta));
+        cuenta.setBloqueada(true);
+        cuentaRepository.save(cuenta);
     }
 
+    // Metodo para desbloquear una cuenta bancaria
+    public void desbloquearCuenta(String numeroCuenta) {
+        Cuenta cuenta = buscarPorNumero(numeroCuenta)
+                .orElseThrow(() -> new RuntimeException("Cuenta no encontrada con número: " + numeroCuenta));
+        cuenta.setBloqueada(false);
+        cuentaRepository.save(cuenta);
+    }
+
+    // Metodo para obtener todas las cuentas existentes (uso del admin)
+    public List<Cuenta> obtenerTodasLasCuentas() {
+        return cuentaRepository.findAll();
+    }
 }

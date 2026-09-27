@@ -33,8 +33,8 @@ public class RetiroService {
             throw new RuntimeException("La cuenta no pertenece al cliente.");
         }
 
-        if (cuenta.getCliente().isBloqueado()) {
-            throw new RuntimeException("El cliente o su cuenta estan bloqueados.");
+        if (cuenta.getCliente().isBloqueado() || cuenta.isBloqueada()) {
+            throw new RuntimeException("La cuenta o el cliente se encuentran bloqueados para realizar retiros.");
         }
 
         if (cuenta.getSaldo() < monto) {

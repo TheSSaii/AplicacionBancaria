@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Solicitud de Apertura de Cuenta</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link rel="stylesheet" th:href="@{/styles/cajero.css}">
+    <style>
+        .form-panel {
+            max-width: 500px;
+            margin: 40px auto;
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        .form-panel select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 1rem;
+            margin-top: 8px;
+        }
+        .btn-solicitar {
+            width: 100%;
+            padding: 12px;
+            background-color: #FDB813;
+            color: #1C1C1C;
+            font-weight: bold;
+            font-size: 1rem;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="form-panel">
+        <h2><i class="fas fa-file-signature"></i> Solicitar Nueva Cuenta</h2>
+        <p style="color: #666; font-size: 0.95rem;">
+            Elige el tipo de producto bancario que deseas solicitar. Tu petición será enviada al área administrativa para su aprobación.
+        </p>
+
+        <form th:action="@{/cajero/solicitar-cuenta}" method="post">
+            <div class="form-group">
+                <label for="tipoCuenta"><i class="fas fa-credit-card"></i> Tipo de Cuenta:</label>
+                <select id="tipoCuenta" name="tipoCuenta" required>
+                    <option th:each="tipo : ${tiposCuenta}" th:value="${tipo}" th:text="${tipo}"></option>
+                </select>
+            </div>
+
+            <button type="submit" class="btn-solicitar">
+                <i class="fas fa-paper-plane"></i> Enviar Solicitud de Apertura
+            </button>
+        </form>
+
+        <div style="text-align: center; margin-top: 20px;">
+            <a th:href="@{/cajero/menu}" class="link" style="color: #1C1C1C;">
+                <i class="fas fa-arrow-left"></i> Volver al Menú Principal
+            </a>
+        </div>
+    </div>
+</div>
+</body>
+</html>

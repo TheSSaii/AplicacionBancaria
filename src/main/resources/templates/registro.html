@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Registro de Nuevo Cliente</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link rel="stylesheet" th:href="@{/styles/cajero.css}">
+    <style>
+        .registro-box {
+            max-width: 480px;
+            margin: 40px auto;
+            padding: 35px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+        }
+        .registro-box h2 {
+            margin-top: 0;
+            color: #1C1C1C;
+            text-align: center;
+        }
+        .form-control {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 1rem;
+            box-sizing: border-box;
+            margin-top: 6px;
+        }
+        .btn-principal {
+            width: 100%;
+            padding: 12px;
+            background-color: #FDB813;
+            color: #1C1C1C;
+            font-weight: bold;
+            font-size: 1rem;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            margin-top: 20px;
+        }
+        .btn-principal:hover {
+            background-color: #e5a70f;
+        }
+        .text-center {
+            text-align: center;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="registro-box">
+        <h2><i class="fas fa-user-plus"></i> Abrir Cuenta Personal</h2>
+        <p style="text-align: center; color: #666; font-size: 0.9rem;">
+            Completa tus datos para registrarte en la plataforma bancaria.
+        </p>
+
+        <div th:if="${error}" class="mensaje-error" th:text="${error}"></div>
+        <div th:if="${mensaje}" class="mensaje-exito" th:text="${mensaje}"></div>
+
+        <form th:action="@{/registro}" th:object="${cliente}" method="post">
+            <div class="form-group">
+                <label for="nombre"><i class="fas fa-user"></i> Nombre Completo:</label>
+                <input type="text" id="nombre" th:field="*{nombre}" class="form-control" required placeholder="Ej. Juan Pérez" />
+            </div>
+
+            <div class="form-group">
+                <label for="identificacionCliente"><i class="fas fa-id-card"></i> Documento / Identificación:</label>
+                <input type="text" id="identificacionCliente" th:field="*{identificacionCliente}" class="form-control" required placeholder="Ej. 1020304050" />
+            </div>
+
+            <div class="form-group">
+                <label for="pin"><i class="fas fa-lock"></i> Define tu Clave / PIN (4 dígitos numéricos):</label>
+                <input type="password" id="pin" th:field="*{pin}" class="form-control" required maxlength="4" pattern="[0-9]{4}" placeholder="****" />
+            </div>
+
+            <button type="submit" class="btn-principal">
+                <i class="fas fa-check-circle"></i> Registrarse
+            </button>
+        </form>
+
+        <div class="text-center">
+            <a th:href="@{/}" class="link" style="color: #1C1C1C; font-weight: 500;">
+                <i class="fas fa-arrow-left"></i> Volver al Inicio
+            </a>
+        </div>
+    </div>
+</div>
+</body>
+</html>

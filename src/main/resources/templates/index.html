@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <title>Banco Central - Portal de Acceso</title>
+    <!-- Google Font Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css"/>
+    <!-- App stylesheet -->
+    <link rel="stylesheet" th:href="@{/styles/cajero.css}"/>
+</head>
+<body>
+<div class="container">
+    <div class="portal-wrapper">
+        <header class="portal-header">
+            <h1><i class="fas fa-landmark" style="color: var(--accent-color);"></i> Banco Central</h1>
+            <p>Bienvenido a su plataforma de servicios bancarios y administración</p>
+        </header>
+
+        <!-- Tab navigation -->
+        <div class="role-tabs">
+            <button class="tab-btn active" onclick="switchTab('cliente')"><i class="fas fa-user"></i> Portal Clientes</button>
+            <button class="tab-btn" onclick="switchTab('admin')"><i class="fas fa-user-shield"></i> Portal Administrativo</button>
+        </div>
+
+        <div class="portal-body">
+            <!-- Global messages -->
+            <div th:if="${mensaje}" class="mensaje-exito" th:text="${mensaje}"></div>
+            <div th:if="${error}" class="mensaje-error" th:text="${error}"></div>
+
+            <!-- Cliente login -->
+            <section id="tab-cliente" class="tab-content active">
+                <div class="card">
+                    <h3 class="text-center">Ingreso a Banca Personal</h3>
+                    <form th:action="@{/cajero/login}" method="post">
+                        <div class="form-group">
+                            <label for="numeroCuenta"><i class="fas fa-id-card"></i> Identificación o N° de Cuenta:</label>
+                            <input type="text" id="numeroCuenta" name="numeroCuenta" class="form-control" required placeholder="Cédula o número de cuenta" autocomplete="off"/>
+                        </div>
+                        <div class="form-group">
+                            <label for="pin"><i class="fas fa-key"></i> Clave / PIN (4 dígitos):</label>
+                            <input type="password" id="pin" name="pin" class="form-control" required maxlength="4" pattern="[0-9]{4}" placeholder="****"/>
+                        </div>
+                        <button type="submit" class="btn-primary btn-submit"><i class="fas fa-sign-in-alt"></i> Ingresar como Cliente</button>
+                    </form>
+                    <div class="register-link text-center">
+                        ¿Aún no tienes cuenta bancaria?<br/>
+                        <a th:href="@{/registro}" class="btn-secondary"><i class="fas fa-user-plus"></i> Regístrate aquí</a>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Admin login -->
+            <section id="tab-admin" class="tab-content">
+                <div class="card">
+                    <h3 class="text-center">Acceso de Administradores</h3>
+                    <form th:action="@{/admin/login}" method="post">
+                        <div class="form-group">
+                            <label for="username"><i class="fas fa-user-shield"></i> Usuario Administrador:</label>
+                            <input type="text" id="username" name="username" class="form-control" required placeholder="admin" autocomplete="off"/>
+                        </div>
+                        <div class="form-group">
+                            <label for="password"><i class="fas fa-lock"></i> Contraseña:</label>
+                            <input type="password" id="password" name="password" class="form-control" required placeholder="••••••••"/>
+                        </div>
+                        <button type="submit" class="btn-primary btn-submit" style="background-color: var(--secondary-color);"><i class="fas fa-lock-open"></i> Acceder al Panel Admin</button>
+                    </form>
+                </div>
+            </section>
+        </div>
+    </div>
+</div>
+
+<script>
+    function switchTab(role) {
+        document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+        document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+        if (role === 'cliente') {
+            document.querySelectorAll('.tab-btn')[0].classList.add('active');
+            document.getElementById('tab-cliente').classList.add('active');
+        } else {
+            document.querySelectorAll('.tab-btn')[1].classList.add('active');
+            document.getElementById('tab-admin').classList.add('active');
+        }
+    }
+</script>
+</body>
+</html>

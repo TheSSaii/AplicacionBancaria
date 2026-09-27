@@ -14,12 +14,20 @@ public class ClienteService{
     private final ClienteRepository clienteRepository;
 
     public Cliente crearCliente(Cliente cliente) {
+        if (cliente.getIdentificacionCliente() == null || cliente.getIdentificacionCliente().trim().isEmpty()) {
+            throw new RuntimeException("La identificación del cliente no puede estar vacía.");
+        }
+        if (clienteRepository.findByIdentificacionCliente(cliente.getIdentificacionCliente()).isPresent()) {
+            throw new RuntimeException("Ya existe un cliente registrado con la identificación: " + cliente.getIdentificacionCliente());
+        }
+        if (cliente.getPin() == null || !cliente.getPin().matches("\\d{4}")) {
+            throw new RuntimeException("El PIN debe tener exactamente 4 dígitos numéricos.");
+        }
 
-
-        cliente.setNombre(cliente.getNombre().toUpperCase()); // Esto está bien si quieres el nombre en mayúsculas
-        cliente.setBloqueado(false); // Inicializa a false
-        cliente.setIntentosFallidos(0); // Inicializa a 0
-        return clienteRepository.save(cliente); // Guarda el cliente ya mapeado por Spring
+        cliente.setNombre(cliente.getNombre() != null ? cliente.getNombre().toUpperCase().trim() : "");
+        cliente.setBloqueado(false);
+        cliente.setIntentosFallidos(0);
+        return clienteRepository.save(cliente);
     }
 
     public List<Cliente> obtenerTodosLosClientes() {
@@ -63,25 +71,34 @@ public class ClienteService{
         }
         
     }
+
+    //Metodo para bloquear un cliente por medio del admin
+    public void bloquearClientePorAdmin(String identificacionCliente) {
+        Cliente cliente = buscarPorIdentificacionCliente(identificacionCliente)
+            .orElseThrow(() -> new RuntimeException("Cliente no encontrado"));
+        cliente.setBloqueado(true);
+    clienteRepository.save(cliente);
+}
     //Metodo para desbloquear Un cliente bloqueado
-    public void desbloquearCliente(String id, String nuevoPin){
-        //Se establece optional porque puede o no que haya un usuario
-        Optional<Cliente> optionalCliente = clienteRepository.findByIdentificacionCliente(id);
-        //Se valida que el opcional ceunte como "PRESENTE"
-        if(optionalCliente.isPresent()){
-            //En caso de que este presente se obtienen los valores actuales de Cliente y se cambian los valores
-            Cliente cliente = optionalCliente.get();
-            //Se establece bloqueado como false
-            cliente.setBloqueado(false);
-            //Se establecen los intentos a 0 de nuevo
-            cliente.setIntentosFallidos(0);
-            //Se solicita un nuevo pin
-            cliente.setPin(nuevoPin);
-            clienteRepository.save(cliente);
-        }
-
-
+    public void desbloquearClientePorAdmin(String identificacionCliente) {
+        Cliente cliente = buscarPorIdentificacionCliente(identificacionCliente)
+            .orElseThrow(() -> new RuntimeException("Cliente no encontrado"));
+        cliente.setBloqueado(false);
+        cliente.setIntentosFallidos(0);
+        clienteRepository.save(cliente);
     }
+
+    //Metodo para desbloquear un cliente y asignarle nuevo PIN (utilizado en el formulario existente de admin)
+    public void desbloquearCliente(String identificacionCliente, String nuevoPin) {
+        if (nuevoPin == null || !nuevoPin.matches("\\d{4}")) {
+            throw new RuntimeException("El nuevo PIN debe tener exactamente 4 dígitos numéricos.");
+        }
+        desbloquearClientePorAdmin(identificacionCliente);
+        Cliente cliente = buscarPorIdentificacionCliente(identificacionCliente).get();
+        cliente.setPin(nuevoPin);
+        clienteRepository.save(cliente);
+    }
+
 
     //Metodo para cambiar el pin y guardar el nuevo valor
     public void cambiarPin(Cliente cliente, String nuevoPin){

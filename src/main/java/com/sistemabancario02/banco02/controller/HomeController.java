@@ -8,6 +8,6 @@ public class HomeController {
 
     @GetMapping("/")
     public String index() {
-        return "redirect:/cajero/login";
+        return "index";
     }
 }
