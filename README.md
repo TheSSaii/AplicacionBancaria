@@ -50,12 +50,20 @@ java -version
 > *(Puedes agregar esa línea al final de tu archivo `~/.zshrc` para que quede permanente).*
 
 ### B. Contenedor Docker de SQL Server
-El proyecto está conectado al contenedor de SQL Server corriendo en Docker Desktop con la siguiente configuración:
+El proyecto se conecta a un contenedor de SQL Server corriendo en Docker Desktop con la siguiente configuración:
 - **Host / Puerto:** `localhost:1433`
-- **Usuario:** `sa`
-- **Contraseña:** `SqlServer2026!`
+- **Usuario:** variable de entorno `DB_USERNAME` (por ejemplo `sa`)
+- **Contraseña:** variable de entorno `DB_PASSWORD` (no se versiona en el repositorio)
 - **Base de Datos:** `banco` (creada en el contenedor `sqlserver`)
 - **Parámetros JDBC:** `encrypt=true;trustServerCertificate=true`
+
+Las credenciales se leen solo de variables de entorno. Copia la plantilla y define tus propios valores locales (el archivo `.env` está ignorado por Git):
+
+```bash
+cp .env.example .env
+# Edita DB_PASSWORD en .env con la contraseña de tu contenedor local
+export $(grep -v '^#' .env | xargs)
+```
 
 Para verificar que el contenedor está activo:
 ```bash
